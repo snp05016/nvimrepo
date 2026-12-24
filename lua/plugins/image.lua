@@ -1,6 +1,8 @@
 return {
   '3rd/image.nvim',
+  build = false, -- ImageMagick is provided by the system CLI.
   opts = {
+    processor = 'magick_cli',
     backend = 'kitty',  -- change to 'iterm2' if using iTerm2, or 'ueberzug' for other terminals
     integrations = {
       markdown = { enabled = false },

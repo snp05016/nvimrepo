@@ -2,7 +2,7 @@
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
+  local result = vim.fn.system({
     "git",
     "clone",
     "--filter=blob:none",
@@ -10,6 +10,17 @@ if not vim.loop.fs_stat(lazypath) then
     "--branch=stable", -- latest stable release
     lazypath,
   })
+  assert(vim.v.shell_error == 0, result)
+
+  local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+  if vim.fn.filereadable(lockfile) == 1 then
+    local versions = vim.json.decode(table.concat(vim.fn.readfile(lockfile), "\n"))
+    local commit = vim.tbl_get(versions, "lazy.nvim", "commit")
+    if commit then
+      result = vim.fn.system({ "git", "-C", lazypath, "checkout", "--detach", commit })
+      assert(vim.v.shell_error == 0, result)
+    end
+  end
 end
 vim.opt.rtp:prepend(lazypath)
 
