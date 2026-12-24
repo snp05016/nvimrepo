@@ -31,7 +31,9 @@ return {
           ["<C-Space>"] = cmp.mapping.complete(),          -- trigger menu
           ["<CR>"] = cmp.mapping.confirm({ select = true }), -- confirm
           ["<Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
+            if vim.g.loaded_copilot == 1 and vim.fn["copilot#GetDisplayedSuggestion"]().text ~= "" then
+              vim.api.nvim_feedkeys(vim.fn["copilot#Accept"](""), "in", false)
+            elseif cmp.visible() then
               cmp.select_next_item()
             elseif luasnip.expand_or_jumpable() then
               luasnip.expand_or_jump()

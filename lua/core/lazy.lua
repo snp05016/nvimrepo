@@ -13,14 +13,17 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Allow managed workstations to follow the checked-in plugin versions.
+local auto_update = vim.env.NVIM_AUTO_UPDATE ~= "0"
+
 -- Setup lazy.nvim
 -- The first argument "plugins" tells lazy.nvim to look for plugin specs
 -- in a directory named "lua/plugins/"
 require("lazy").setup("plugins", {
   -- You can configure lazy.nvim itself here, e.g.:
   checker = {
-    enabled = true, -- Check for plugin updates automatically
-    notify = true,  -- Notify when updates are available
+    enabled = auto_update, -- Check for plugin updates automatically
+    notify = false, -- Updates are applied automatically below
   },
   change_detection = {
     enabled = true,
@@ -51,3 +54,15 @@ require("lazy").setup("plugins", {
   -- Install plugins in debug mode (verbose logging)
   -- debug = true,
 })
+
+if auto_update then
+  vim.api.nvim_create_autocmd("User", {
+    group = vim.api.nvim_create_augroup("LazyAutoUpdate", { clear = true }),
+    pattern = "LazyCheck",
+    callback = function()
+      if require("lazy.status").has_updates() then
+        require("lazy").update({ show = false })
+      end
+    end,
+  })
+end
