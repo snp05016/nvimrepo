@@ -46,3 +46,4 @@ vim.keymap.set('n', '<A-Down>', ':m .+1<CR>==', { noremap = true, silent = true 
 vim.o.cursorline = true
 vim.o.winborder = "rounded" -- hover, signature help and other LSP popups
 require("core.vscode_keys")
+require("core.hip")

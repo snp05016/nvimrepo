@@ -113,12 +113,20 @@ return {
     local clangd_caps = vim.tbl_deep_extend('force', capabilities, {
       textDocument = { publishDiagnostics = { codeActionsInline = true } },
     })
+    local flags = { "-I" .. vim.fn.getcwd() .. "/include" }
+    local hip = vim.fn.glob((vim.env.XDG_DATA_HOME or (vim.env.HOME .. "/.local/share")) .. "/archtune/hip-cpu-*/include/hip/hip_runtime.h", false, true)
+    if hip[1] then
+      vim.list_extend(flags, { "-isystem", vim.fs.dirname(vim.fs.dirname(hip[1])) })
+    end
     vim.lsp.config.clangd = vim.tbl_extend('force', default_config, {
+      filetypes = vim.list_extend(vim.deepcopy(vim.lsp.config.clangd.filetypes), { "hip" }),
+      init_options = { fallbackFlags = flags },
       capabilities = clangd_caps,
       handlers = {
         -- Show clangd's "note:" lines as separate hints under the error, so they get the
         -- hint colour instead of inheriting the error's red.
         ["textDocument/publishDiagnostics"] = function(err, result, ctx)
+          if result and vim.b[vim.uri_to_bufnr(result.uri)].gpu_exercise then return end
           local notes = {}
           for _, d in ipairs(result and result.diagnostics or {}) do
             for _, ri in ipairs(d.relatedInformation or {}) do
@@ -211,7 +219,7 @@ return {
     vim.api.nvim_create_autocmd("QuitPre", {
       pattern = { "*.c", "*.cpp", "*.h", "*.hpp", "*.cc", "*.cxx" },
       callback = function()
-        if vim.bo.modified then return end
+        if vim.bo.modified or vim.bo.filetype == "hip" then return end
         vim.lsp.buf.format({ async = false })
         if vim.bo.modified then vim.cmd("silent write") end
       end,
